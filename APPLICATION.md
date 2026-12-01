@@ -6,14 +6,14 @@ Copy-paste answers for the Claude for Startups application form. Every fact belo
 
 - **Company:** NexonAI — products: **Nexon** (shipped, this application) and **Nexon Studio** (AI motion graphics + voice, in development — https://github.com/shivaww/Recorder)
 - **Website (fill this into the form's website field):** https://nexonai.me
-- **Contact email:** founder@nexonai.me
+- **Contact email:** officialnexonai@gmail.com
 - **Founder:** K. Shiva Reddy — https://www.linkedin.com/in/k-shiva-reddy21082008
-- **Team:** 4 people — K. Shiva Reddy (founder/developer), K. Harsha Vardhan Reddy, R. Rithvik Ram, C. Naga Charan (developers).
+- **Team:** Founder-led — K. Shiva Reddy (founder/developer).
 - **Founded:** June 2026
 - **Location:** Hyderabad, India
-- **Stage:** Early stage, pre-revenue. Product shipped (v1.0.23); subscriptions planned, not launched.
+- **Stage:** Early stage, pre-revenue. Product shipped (v1.0.25); subscriptions planned, not launched.
 - **Business model (planned):** Tools free to use; subscriptions sell managed model access — Claude and other models as credits per plan with daily usage limits (limits already implemented server-side). Chats stay on the user's device either way.
-- **Legal status:** Four-person team; no registered legal entity (per owner).
+- **Legal status:** Solo founder; no registered legal entity (per owner).
 
 ## What it does (2 sentences, plain language)
 
@@ -34,6 +34,6 @@ Nexon is the first product from NexonAI: a source-available (PolyForm Noncommerc
 ## Before submitting (owner checklist)
 
 - Fill the application form's website field with `https://nexonai.me`.
-- Make sure the Claude Console account uses `founder@nexonai.me` and the organization is named "Nexon".
+- Make sure the Claude Console account uses `officialnexonai@gmail.com` and the organization is named "Nexon".
 - Complete every **OWNER** line above.
 - Wait until the site changes are live and verified (privacy and terms returning HTTP 200) before submitting.

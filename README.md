@@ -2,13 +2,13 @@
 
 An AI-powered Mobile Agentic IDE and Deep Research assistant that runs natively on Android via Termux. Nexon combines an interactive Flutter UI with a local Python bridge to orchestrate shell execution, file manipulation, live web search, and 3-agent Deep Research loops directly on your phone. Bring your own API keys: Nexon ships with Anthropic Claude built in (Fable 5.1, Opus 5.5, Sonnet 5.5, Haiku 5.5) alongside 36 other LLM providers.
 
-**Website:** https://nexonai.me · **Contact:** [founder@nexonai.me](mailto:founder@nexonai.me)
+**Website:** https://nexonai.me · **Contact:** [officialnexonai@gmail.com](mailto:officialnexonai@gmail.com)
 
 **Claude support:** Use Claude models through the Anthropic API or OpenRouter with your own key — prompt caching and extended thinking are implemented natively, and model lists are fetched live. Nexon is developed with heavy use of Claude. OpenAI, Google, Mistral, xAI, DeepSeek, Groq, and more are also supported (BYOK).
 
 **By NexonAI:** Nexon is the first product. Nexon Studio — an AI creative tool for motion graphics and voice that keeps everything on-device — is in development ([repo](https://github.com/shivaww/Recorder)). The tools are free to use: planned subscriptions sell managed model access as credits with daily usage limits, while chats stay on your device. Planned tiers: **Go, Plus, Pro, Max**.
 
-**Team:** K. Shiva Reddy (founder/developer), K. Harsha Vardhan Reddy, R. Rithvik Ram, and C. Naga Charan (developers) — Hyderabad, India.
+**Team:** K. Shiva Reddy (founder/developer) — Hyderabad, India.
 
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Termux-orange.svg)](https://termux.dev/)
 [![Status](https://img.shields.io/badge/status-Free%20for%20personal%20use%20only-success.svg)](https://github.com/shivaww/Nexon)
