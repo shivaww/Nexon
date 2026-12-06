@@ -967,7 +967,7 @@ const providerCatalog = <ProviderDefinition>[
     shortName: 'KG',
     keyLabel: 'KAGGLE_API_KEY',
     baseUrl: 'https://your-kaggle-tunnel.trycloudflare.com/v1',
-    models: ['Qwen3.8-27B'],
+    models: ['Qwen4-35B-A3B'],
     requiresKey: true,
     isKaggle: true,
   ),
