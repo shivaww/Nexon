@@ -22,7 +22,7 @@ VERSION = "b12973"
 BASE = f"https://github.com/ggml-org/llama.cpp/releases/download/{VERSION}"
 FILENAMES = [
     f"llama-{VERSION}-bin-ubuntu-cuda-12.8-x64.tar.gz",
-    f"cudart-llama-{VERSION}-bin-ubuntu-cuda-12.8-x64.tar.gz",
+    # cudart archive (566 MB) skipped: Kaggle already ships CUDA 12.x
 ]
 
 # Where to put it on Kaggle (versioned, so an old binary is never picked up)
@@ -70,7 +70,7 @@ def main():
     server = next(DEST_DIR.rglob("llama-server"), None)
     if server is None:
         sys.exit("ERROR: llama-server not found after extraction")
-    libs = ":".join(sorted({str(p.parent) for p in DEST_DIR.rglob("*.so*")}))
+    libs = ":".join(sorted({str(p.parent) for p in DEST_DIR.rglob("*.so*")}) + ["/usr/local/cuda/lib64", "/usr/local/nvidia/lib64", "/usr/lib/x86_64-linux-gnu"])
     env = dict(os.environ, LD_LIBRARY_PATH=libs + ":" + os.environ.get("LD_LIBRARY_PATH", ""))
     subprocess.run([str(server), "--version"], env=env, check=True)
 
@@ -354,6 +354,29 @@ def log_has_oom(log_path: Path) -> bool:
     return any(p in text for p in OOM_PATTERNS)
 
 
+FATAL_ARG_PATTERNS = (
+    "error: invalid argument:", "unknown argument", "unrecognized option",
+    "unknown option",
+)
+
+
+def log_has_fatal_arg_error(log_path: Path) -> bool:
+    if not log_path.exists():
+        return False
+    text = log_path.read_text(errors="ignore").lower()
+    return any(p in text for p in FATAL_ARG_PATTERNS)
+
+
+def print_log_tail(n=12):
+    if not LOG_FILE.exists():
+        return
+    lines = LOG_FILE.read_text(errors="ignore").splitlines()[-n:]
+    print("    --- last log lines ---")
+    for ln in lines:
+        print(f"    {ln}")
+    print("    ----------------------")
+
+
 def wait_for_ready(proc: subprocess.Popen, port: int, timeout: int = 420):
     """Returns 'ready', 'crashed', or 'timeout'."""
     url = f"http://127.0.0.1:{port}/health"
@@ -369,8 +392,35 @@ def wait_for_ready(proc: subprocess.Popen, port: int, timeout: int = 420):
     return "timeout"
 
 
-def build_server_cmd(server_bin, model_path, ctx, cpu_moe):
-    return [
+OPTIONAL_FLAGS = ("-fit", "--load-mode", "--lazy-mode")
+_HELP = {}
+
+
+def drop_unsupported(cmd, server_bin, env):
+    if "t" not in _HELP:
+        try:
+            r = subprocess.run([str(server_bin), "--help"], env=env,
+                               capture_output=True, text=True, timeout=60)
+            _HELP["t"] = r.stdout + r.stderr
+        except Exception:
+            _HELP["t"] = ""
+    text = _HELP["t"]
+    if not text:
+        return cmd
+    out = []
+    i = 0
+    while i < len(cmd):
+        if cmd[i] in OPTIONAL_FLAGS and cmd[i] not in text:
+            print(f"    flag {cmd[i]} not supported by this build, skipping")
+            i += 2
+            continue
+        out.append(cmd[i])
+        i += 1
+    return out
+
+
+def build_server_cmd(server_bin, model_path, ctx, cpu_moe, env=None):
+    cmd = [
         str(server_bin),
         "-m", str(model_path),
         "-ngl", "99",                # all layers on GPU
@@ -392,11 +442,12 @@ def build_server_cmd(server_bin, model_path, ctx, cpu_moe):
         "--port", str(PORT),
         "--api-key", API_KEY,
     ]
+    return drop_unsupported(cmd, server_bin, env)
 
 
 def start_server(server_bin, model_path, env, ctx, cpu_moe):
     log = open(LOG_FILE, "w", buffering=1)
-    cmd = build_server_cmd(server_bin, model_path, ctx, cpu_moe)
+    cmd = build_server_cmd(server_bin, model_path, ctx, cpu_moe, env)
     proc = subprocess.Popen(["stdbuf", "-oL", "-eL", *cmd], stdout=log, stderr=subprocess.STDOUT, env=env)
     stop_event = threading.Event()
     threading.Thread(target=tail_progress, args=(LOG_FILE, stop_event), daemon=True).start()
@@ -421,15 +472,20 @@ def load_model(server_bin, model_path, env):
             except subprocess.TimeoutExpired:
                 proc.kill()
 
-            if result == "crashed" and log_has_oom(LOG_FILE):
-                print("    did not fit in VRAM, moving more experts to RAM...")
-                continue
-            elif result == "crashed":
-                sys.exit(f"ERROR: server crashed for a non-OOM reason. Check {LOG_FILE}")
-            else:
+            if result == "timeout":
                 sys.exit(f"ERROR: server did not become healthy within timeout (ctx={ctx}, cpu_moe={cpu_moe}). Check {LOG_FILE}")
 
-        print(f"    context {ctx} did not fit even with all experts in RAM, trying smaller context...")
+            if log_has_fatal_arg_error(LOG_FILE):
+                print_log_tail()
+                sys.exit(f"ERROR: llama-server rejected a command-line flag. See the log lines above or {LOG_FILE}")
+            if log_has_oom(LOG_FILE):
+                print("    did not fit in VRAM, moving more experts to RAM...")
+                continue
+            print_log_tail()
+            print(f"    non-OOM crash at context={ctx}, trying a smaller context...")
+            break
+        else:
+            print(f"    context {ctx} did not fit even with all experts in RAM, trying smaller context...")
 
     sys.exit(f"ERROR: model did not fit even at the smallest context. Check {LOG_FILE}")
 
