@@ -3209,12 +3209,49 @@ class _MediaAndModelSheetState extends State<MediaAndModelSheet> {
                     ],
                   ],
                   const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      TextButton.icon(
+                      ElevatedButton.icon(
+                        onPressed: () => showFeedbackSheet(context),
+                        icon: const Icon(Icons.feedback_outlined, size: 18),
+                        label: const Text(
+                          'Send Feedback',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF7B4E2E),
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: () => UpdateService.checkForUpdates(
+                          context,
+                          userInitiated: true,
+                        ),
+                        icon: const Icon(Icons.system_update_rounded, size: 18),
+                        label: const Text(
+                          'Check for Updates',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFF7B4E2E),
+                          backgroundColor: const Color(0xFFF5EFE6),
+                          side: const BorderSide(color: Color(0xFFE5DDD3)),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
                         onPressed: () {
                           showDialog(
                             context: context,
@@ -3291,49 +3328,17 @@ class _MediaAndModelSheetState extends State<MediaAndModelSheet> {
                             ),
                           );
                         },
-                        icon: const Icon(
-                          Icons.logout,
-                          size: 16,
-                          color: Colors.red,
-                        ),
+                        icon: const Icon(Icons.logout, size: 18),
                         label: const Text(
                           'Logout',
-                          style: TextStyle(
-                            color: Colors.red,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: TextStyle(fontWeight: FontWeight.bold),
                         ),
-                      ),
-                      TextButton.icon(
-                        onPressed: () => UpdateService.checkForUpdates(
-                          context,
-                          userInitiated: true,
-                        ),
-                        icon: const Icon(
-                          Icons.system_update_rounded,
-                          size: 16,
-                          color: Color(0xFF2563EB),
-                        ),
-                        label: const Text(
-                          'Check for Updates',
-                          style: TextStyle(
-                            color: Color(0xFF2563EB),
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      TextButton.icon(
-                        onPressed: () => showFeedbackSheet(context),
-                        icon: const Icon(
-                          Icons.feedback_outlined,
-                          size: 16,
-                          color: Color(0xFF7B4E2E),
-                        ),
-                        label: const Text(
-                          'Send Feedback',
-                          style: TextStyle(
-                            color: Color(0xFF7B4E2E),
-                            fontWeight: FontWeight.bold,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.red,
+                          side: const BorderSide(color: Color(0xFFEF4444)),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                       ),
