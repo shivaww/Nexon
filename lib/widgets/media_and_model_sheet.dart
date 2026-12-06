@@ -19,6 +19,7 @@ import 'package:nexon/widgets/live_voice_overlay.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:nexon/services/update_service.dart';
 import 'package:nexon/widgets/feedback_sheet.dart';
+import 'package:nexon/widgets/sync_progress_dialog.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
@@ -3026,25 +3027,41 @@ class _MediaAndModelSheetState extends State<MediaAndModelSheet> {
                             onPressed: _isBackingUp || _isRestoring
                                 ? null
                                 : () async {
+                                    final progressText = ValueNotifier<String>('Starting backup…');
+                                    final rootNav = Navigator.of(context, rootNavigator: true);
+                                    var progressOpen = true;
+                                    void closeProgress() {
+                                      if (progressOpen) {
+                                        progressOpen = false;
+                                        rootNav.pop();
+                                      }
+                                    }
                                     setState(() {
                                       _isBackingUp = true;
                                       _syncProgressStatus = 'Starting backup…';
                                       _backupResultMessage = '';
                                     });
+                                    showDialog<void>(
+                                      context: context,
+                                      barrierDismissible: false,
+                                      builder: (_) => SyncProgressDialog(
+                                        title: 'Backing up',
+                                        status: progressText,
+                                      ),
+                                    );
                                     try {
                                       final result =
                                           await DriveSyncService.syncToDriveDetailed(
                                         widget.sessions,
                                         force: true,
                                         onProgress: (status) {
+                                          progressText.value = status;
                                           if (mounted) {
-                                            setState(
-                                              () => _syncProgressStatus =
-                                                  status,
-                                            );
+                                            setState(() => _syncProgressStatus = status);
                                           }
                                         },
                                       );
+                                      closeProgress();
                                       if (mounted) {
                                         setState(() {
                                           _syncProgressStatus = '';
@@ -3056,7 +3073,7 @@ class _MediaAndModelSheetState extends State<MediaAndModelSheet> {
                                         if (result.success && !result.needsRelogin) {
                                           _showSyncResultDialog(
                                             context,
-                                            title: 'Backup Complete',
+                                            title: 'Backup Successful',
                                             message: result.message,
                                             details: result.details,
                                             success: true,
@@ -3078,6 +3095,7 @@ class _MediaAndModelSheetState extends State<MediaAndModelSheet> {
                                         }
                                       }
                                     } catch (e) {
+                                      closeProgress();
                                       if (mounted) {
                                         setState(() {
                                           _syncProgressStatus = '';
@@ -3093,6 +3111,7 @@ class _MediaAndModelSheetState extends State<MediaAndModelSheet> {
                                         );
                                       }
                                     } finally {
+                                      closeProgress();
                                       if (mounted) {
                                         setState(() {
                                           _isBackingUp = false;
