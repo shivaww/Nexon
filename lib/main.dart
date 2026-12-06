@@ -73,6 +73,7 @@ import 'package:nexon/utils/quiz_mistakes.dart';
 import 'package:nexon/widgets/composer.dart';
 import 'package:nexon/utils/model_capabilities.dart';
 import 'package:nexon/widgets/media_and_model_sheet.dart';
+import 'package:nexon/services/whats_new_service.dart';
 import 'package:nexon/widgets/provider_sheets.dart';
 import 'package:nexon/widgets/common_widgets.dart';
 import 'package:nexon/services/llm/chat_client.dart';
@@ -160,6 +161,7 @@ class ForgeChatApp extends StatefulWidget {
 }
 
 class _ForgeChatAppState extends State<ForgeChatApp> {
+  final GlobalKey<NavigatorState> _navKey = GlobalKey<NavigatorState>();
   late bool _showOnboarding;
 
   @override
@@ -178,6 +180,7 @@ class _ForgeChatAppState extends State<ForgeChatApp> {
   Widget build(BuildContext context) {
     final baseText = GoogleFonts.manropeTextTheme();
     return MaterialApp(
+      navigatorKey: _navKey,
       debugShowCheckedModeBanner: false,
       title: 'Nexon',
       builder: (context, child) {
@@ -187,7 +190,10 @@ class _ForgeChatAppState extends State<ForgeChatApp> {
           data: scale > 1.2
               ? data.copyWith(textScaler: const TextScaler.linear(1.2))
               : data,
-          child: child ?? const SizedBox.shrink(),
+          child: WhatsNewGate(
+            navigatorKey: _navKey,
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
       },
       theme: ThemeData(

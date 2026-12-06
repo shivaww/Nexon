@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nexon/services/update_service.dart';
 
 const Map<String, List<String>> _releaseNotes = {
-  '1.0.27': [
+  '1.0.28': [
     'Update dialog added. Future updates will be listed here.',
     'Qwen 4 35B A3B is usable in Kaggle.',
     'Feedback option added in Account & Sync. Send a rating, message and screenshots.',
@@ -66,15 +66,21 @@ class _WhatsNewGateState extends State<WhatsNewGate> {
       }
 
       _started = true;
-      await prefs.setString(_seenVersionKey, version);
       if (!mounted) return;
 
       final dialogContext = widget.navigatorKey.currentContext;
-      if (dialogContext == null || !dialogContext.mounted) return;
-      await showDialog<void>(
+      if (dialogContext == null || !dialogContext.mounted) {
+        _started = false;
+        return;
+      }
+      final acknowledged = await showDialog<bool>(
         context: dialogContext,
+        barrierDismissible: false,
         builder: (_) => _WhatsNewDialog(version: version, notes: notes),
       );
+      if (acknowledged == true) {
+        await prefs.setString(_seenVersionKey, version);
+      }
     } catch (_) {
       // Never let release notes break app startup.
     }
@@ -95,7 +101,9 @@ class _WhatsNewDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return PopScope(
+      canPop: false,
+      child: AlertDialog(
       backgroundColor: const Color(0xFFFFFBF2),
       title: Row(
         children: [
@@ -130,10 +138,11 @@ class _WhatsNewDialog extends StatelessWidget {
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => Navigator.of(context).pop(true),
           child: const Text('Got it', style: TextStyle(color: _brown)),
         ),
       ],
+      ),
     );
   }
 }
