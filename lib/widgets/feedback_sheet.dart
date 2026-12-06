@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nexon/services/feedback_service.dart';
 
-Future<void> showFeedbackSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
+Future<void> showFeedbackSheet(BuildContext context) async {
+  final sent = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     backgroundColor: const Color(0xFFFFFBF2),
@@ -12,6 +12,41 @@ Future<void> showFeedbackSheet(BuildContext context) {
     ),
     builder: (_) => const _FeedbackSheet(),
   );
+  if (sent == true && context.mounted) {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFFFFFBF2),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        title: const Text(
+          'Feedback sent',
+          style: TextStyle(
+            color: Color(0xFF7B4E2E),
+            fontWeight: FontWeight.bold,
+            fontFamily: 'serif',
+          ),
+        ),
+        content: const Text(
+          "Thank you, I'll do my best to give you a better user experience.",
+          style: TextStyle(color: Color(0xFF2D241C), height: 1.4),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text(
+              'OK',
+              style: TextStyle(
+                color: Color(0xFF7B4E2E),
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _FeedbackSheet extends StatefulWidget {
@@ -56,7 +91,6 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
       setState(() => _error = 'Write a message first.');
       return;
     }
-    final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
     setState(() {
       _sending = true;
@@ -65,8 +99,7 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
     final err = await FeedbackService.send(msg, List.of(_images));
     if (!mounted) return;
     if (err == null) {
-      nav.pop();
-      messenger.showSnackBar(const SnackBar(content: Text('Feedback sent. Thank you.')));
+      nav.pop(true);
     } else {
       setState(() {
         _sending = false;
