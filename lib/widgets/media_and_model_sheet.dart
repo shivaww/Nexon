@@ -3213,7 +3213,7 @@ class _MediaAndModelSheetState extends State<MediaAndModelSheet> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       ElevatedButton.icon(
-                        onPressed: () => showFeedbackSheet(context),
+                        onPressed: () => showFeedbackSheet(context, screen: 'models and media'),
                         icon: const Icon(Icons.feedback_outlined, size: 18),
                         label: const Text(
                           'Send Feedback',

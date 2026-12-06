@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -14,12 +15,27 @@ class FeedbackService {
   static const String _base = UpdateService.defaultBackendUrl;
   static const int maxImages = 3;
   static const int maxChars = 3800;
+  static const int maxTags = 4;
+
+  /// Topic chips shown in the sheet. Must match _TAG_OK in backend/main.py.
+  static const List<String> tagOptions = <String>[
+    'Bug',
+    'Slow / stuck',
+    'Confusing',
+    'Feature idea',
+    'Billing',
+    'Other',
+  ];
 
   /// Returns null on success, otherwise a user-facing error message.
-  static Future<String?> send(
-    String message,
-    List<FeedbackImage> images,
-  ) async {
+  static Future<String?> send({
+    required int rating,
+    required List<FeedbackImage> images,
+    List<String> tags = const <String>[],
+    String message = '',
+    String? screen,
+  }) async {
+    if (rating < 1 || rating > 5) return 'Pick a rating from 1 to 5.';
     final jwt = Supabase.instance.client.auth.currentSession?.accessToken;
     if (jwt == null || jwt.isEmpty) return 'Sign in to send feedback.';
     final client = http.Client();
@@ -32,9 +48,13 @@ class FeedbackService {
       } catch (_) {}
       final req = http.MultipartRequest('POST', Uri.parse('$_base/api/feedback'))
         ..headers['Authorization'] = 'Bearer $jwt'
-        ..fields['message'] = message
-        ..fields['app_version'] = UpdateService.currentVersion;
-      for (final img in images) {
+        ..fields['rating'] = '$rating'
+        ..fields['tags'] = tags.take(maxTags).join(',')
+        ..fields['message'] = message.trim()
+        ..fields['app_version'] = UpdateService.currentVersion
+        ..fields['platform'] = _platform()
+        ..fields['screen'] = (screen ?? '').trim();
+      for (final img in images.take(maxImages)) {
         req.files.add(
           http.MultipartFile.fromBytes('images', img.bytes, filename: img.name),
         );
@@ -56,6 +76,18 @@ class FeedbackService {
       return 'Could not send feedback. Check your connection.';
     } finally {
       client.close();
+    }
+  }
+
+  /// "android 13" style string; falls back to the OS name if no version.
+  static String _platform() {
+    try {
+      final os = Platform.operatingSystem;
+      final ver = Platform.operatingSystemVersion;
+      final short = ver.length > 20 ? ver.substring(0, 20) : ver;
+      return short.isEmpty ? os : '$os $short';
+    } catch (_) {
+      return 'unknown';
     }
   }
 }

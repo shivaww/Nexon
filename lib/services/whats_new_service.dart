@@ -1,0 +1,139 @@
+/// Shows a one-time "what is new" dialog after an update.
+///
+/// Notes are bundled in the app and keyed by version. The dialog only
+/// appears when the current version has an entry and has not been seen yet.
+library;
+
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:nexon/services/update_service.dart';
+
+const Map<String, List<String>> _releaseNotes = {
+  '1.0.27': [
+    'Update dialog added. Future updates will be listed here.',
+    'Qwen 4 35B A3B is usable in Kaggle.',
+    'Feedback option added in Account & Sync. Send a rating, message and screenshots.',
+    'Fixed other minor bugs.',
+  ],
+};
+
+const String _seenVersionKey = 'nexon_seen_version';
+
+/// Wraps the app and shows the release notes dialog once per version.
+///
+/// [navigatorKey] must be the router's navigator key, because the builder
+/// context sits above the Navigator and cannot open dialogs itself.
+class WhatsNewGate extends StatefulWidget {
+  const WhatsNewGate({
+    super.key,
+    required this.navigatorKey,
+    required this.child,
+  });
+
+  final GlobalKey<NavigatorState> navigatorKey;
+  final Widget child;
+
+  @override
+  State<WhatsNewGate> createState() => _WhatsNewGateState();
+}
+
+class _WhatsNewGateState extends State<WhatsNewGate> {
+  bool _started = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShow(0));
+  }
+
+  Future<void> _maybeShow(int attempt) async {
+    if (_started || !mounted) return;
+    try {
+      final version = UpdateService.currentVersion;
+      final notes = _releaseNotes[version];
+      if (notes == null) return;
+
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getString(_seenVersionKey) == version) return;
+
+      if (widget.navigatorKey.currentContext == null) {
+        if (attempt < 10) {
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+          return _maybeShow(attempt + 1);
+        }
+        return;
+      }
+
+      _started = true;
+      await prefs.setString(_seenVersionKey, version);
+      if (!mounted) return;
+
+      final dialogContext = widget.navigatorKey.currentContext;
+      if (dialogContext == null || !dialogContext.mounted) return;
+      await showDialog<void>(
+        context: dialogContext,
+        builder: (_) => _WhatsNewDialog(version: version, notes: notes),
+      );
+    } catch (_) {
+      // Never let release notes break app startup.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+class _WhatsNewDialog extends StatelessWidget {
+  const _WhatsNewDialog({required this.version, required this.notes});
+
+  final String version;
+  final List<String> notes;
+
+  static const Color _brown = Color(0xFF7B4E2E);
+  static const Color _ink = Color(0xFF2D241C);
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: const Color(0xFFFFFBF2),
+      title: Row(
+        children: [
+          const Icon(Icons.auto_awesome, color: _brown),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'New in $version',
+              style: const TextStyle(
+                color: _brown,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final n in notes)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  '\u2022  $n',
+                  style: const TextStyle(color: _ink, height: 1.35),
+                ),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Got it', style: TextStyle(color: _brown)),
+        ),
+      ],
+    );
+  }
+}

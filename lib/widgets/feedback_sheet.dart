@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nexon/services/feedback_service.dart';
 
-Future<void> showFeedbackSheet(BuildContext context) async {
+Future<void> showFeedbackSheet(BuildContext context, {String? screen}) async {
   final sent = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
@@ -10,7 +10,7 @@ Future<void> showFeedbackSheet(BuildContext context) async {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
-    builder: (_) => const _FeedbackSheet(),
+    builder: (_) => _FeedbackSheet(screen: screen),
   );
   if (sent == true && context.mounted) {
     await showDialog<void>(
@@ -50,7 +50,8 @@ Future<void> showFeedbackSheet(BuildContext context) async {
 }
 
 class _FeedbackSheet extends StatefulWidget {
-  const _FeedbackSheet();
+  const _FeedbackSheet({this.screen});
+  final String? screen;
   @override
   State<_FeedbackSheet> createState() => _FeedbackSheetState();
 }
@@ -60,6 +61,8 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
   final _images = <FeedbackImage>[];
   bool _sending = false;
   String? _error;
+  int _rating = 0;
+  final Set<String> _tags = <String>{};
 
   @override
   void dispose() {
@@ -86,9 +89,8 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
   }
 
   Future<void> _send() async {
-    final msg = _text.text.trim();
-    if (msg.isEmpty) {
-      setState(() => _error = 'Write a message first.');
+    if (_rating == 0) {
+      setState(() => _error = 'Pick a rating first.');
       return;
     }
     final nav = Navigator.of(context);
@@ -96,7 +98,13 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
       _sending = true;
       _error = null;
     });
-    final err = await FeedbackService.send(msg, List.of(_images));
+    final err = await FeedbackService.send(
+      rating: _rating,
+      tags: _tags.toList(),
+      message: _text.text.trim(),
+      images: List.of(_images),
+      screen: widget.screen,
+    );
     if (!mounted) return;
     if (err == null) {
       nav.pop(true);
@@ -149,15 +157,80 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
               style: TextStyle(color: ink, fontSize: 12, height: 1.4),
             ),
             const SizedBox(height: 12),
+            const Text(
+              'How is it working for you?',
+              style: TextStyle(color: brown, fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 2),
+            Row(
+              children: [
+                for (var i = 1; i <= 5; i++)
+                  IconButton(
+                    onPressed: _sending ? null : () => setState(() => _rating = i),
+                    iconSize: 32,
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    constraints: const BoxConstraints(),
+                    icon: Icon(
+                      i <= _rating ? Icons.star_rounded : Icons.star_outline_rounded,
+                      color: i <= _rating
+                          ? const Color(0xFFE0A33E)
+                          : brown.withValues(alpha: 0.45),
+                    ),
+                  ),
+                const SizedBox(width: 8),
+                Text(
+                  _rating == 0 ? '' : '$_rating/5',
+                  style: const TextStyle(
+                    color: brown,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'What is this about? (optional)',
+              style: TextStyle(color: brown, fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                for (final t in FeedbackService.tagOptions)
+                  FilterChip(
+                    label: Text(t, style: const TextStyle(fontSize: 12)),
+                    selected: _tags.contains(t),
+                    selectedColor: const Color(0xFFE8D5BF),
+                    checkmarkColor: brown,
+                    backgroundColor: const Color(0xFFFFF3E2),
+                    onSelected: _sending
+                        ? null
+                        : (on) => setState(() {
+                              if (on) {
+                                if (_tags.length < FeedbackService.maxTags) {
+                                  _tags.add(t);
+                                }
+                              } else {
+                                _tags.remove(t);
+                              }
+                            }),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
             TextField(
               controller: _text,
               enabled: !_sending,
-              minLines: 4,
+              minLines: 3,
               maxLines: 6,
               maxLength: FeedbackService.maxChars,
-              decoration: const InputDecoration(
-                hintText: 'What happened, or what should change?',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                hintText: (_rating > 0 && _rating <= 2)
+                    ? 'What went wrong? (optional)'
+                    : 'Anything else? (optional)',
+                border: const OutlineInputBorder(),
               ),
             ),
             Wrap(
@@ -196,7 +269,7 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: _sending ? null : _send,
+                onPressed: (_sending || _rating == 0) ? null : _send,
                 style: ElevatedButton.styleFrom(backgroundColor: brown, foregroundColor: Colors.white),
                 child: Text(_sending ? 'Sending...' : 'Send'),
               ),

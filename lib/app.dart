@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:nexon/core/router/app_router.dart';
 import 'package:nexon/core/theme/app_theme.dart';
+import 'package:nexon/services/whats_new_service.dart';
 import 'package:go_router/go_router.dart';
 
 /// Root widget for the TermuxForge application.
@@ -55,7 +56,10 @@ class _TermuxForgeAppState extends ConsumerState<TermuxForgeApp> {
       // ── Global error widget ──
       builder: (context, child) {
         ErrorWidget.builder = (details) => _AppErrorWidget(details: details);
-        return child ?? const SizedBox.shrink();
+        return WhatsNewGate(
+          navigatorKey: _router.routerDelegate.navigatorKey,
+          child: child ?? const SizedBox.shrink(),
+        );
       },
     );
   }
