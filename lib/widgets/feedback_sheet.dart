@@ -145,7 +145,7 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
             const Text('Send feedback', style: TextStyle(color: brown, fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 6),
             const Text(
-              'Your message and screenshots are sent to the developer on Telegram. Do not include passwords or private data.',
+              'Describe the problem or idea. You can attach up to 3 screenshots of UI glitches, error messages or anything that looks wrong. Your message and screenshots are sent to the developer on Telegram, so do not include passwords or private data.',
               style: TextStyle(color: ink, fontSize: 12, height: 1.4),
             ),
             const SizedBox(height: 12),
@@ -175,7 +175,14 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
                         border: Border.all(color: brown),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.add_photo_alternate_outlined, color: brown),
+                      child: const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.add_photo_alternate_outlined, color: brown),
+                          SizedBox(height: 4),
+                          Text('Screenshot', style: TextStyle(color: brown, fontSize: 10)),
+                        ],
+                      ),
                     ),
                   ),
               ],
