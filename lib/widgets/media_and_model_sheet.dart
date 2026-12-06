@@ -18,6 +18,7 @@ import 'package:nexon/services/voice/live_voice_engine.dart';
 import 'package:nexon/widgets/live_voice_overlay.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:nexon/services/update_service.dart';
+import 'package:nexon/widgets/feedback_sheet.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
@@ -3298,6 +3299,21 @@ class _MediaAndModelSheetState extends State<MediaAndModelSheet> {
                           'Check for Updates',
                           style: TextStyle(
                             color: Color(0xFF2563EB),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: () => showFeedbackSheet(context),
+                        icon: const Icon(
+                          Icons.feedback_outlined,
+                          size: 16,
+                          color: Color(0xFF7B4E2E),
+                        ),
+                        label: const Text(
+                          'Send Feedback',
+                          style: TextStyle(
+                            color: Color(0xFF7B4E2E),
                             fontWeight: FontWeight.bold,
                           ),
                         ),
