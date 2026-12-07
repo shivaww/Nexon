@@ -205,7 +205,12 @@ class ChatSurface extends StatelessWidget {
                           final prior = <ChatMessage>[];
                           final priorResults = <String?>[];
                           for (int k = runStart; k < displayIndex; k++) {
-                            if (_isPairedResult(messages, k)) continue;
+                            // Skip every tool output, not just paired ones. The
+                            // quiz path strips its tool fence from the assistant
+                            // message, so the quiz result after it fails
+                            // _isPairedResult and would otherwise be merged as a
+                            // prior round and rendered as a Thinking bullet.
+                            if (_isToolOutputMessage(messages[k])) continue;
                             prior.add(messages[k]);
                             priorResults.add(
                               k + 1 < messages.length &&

@@ -2814,6 +2814,39 @@ jobs:
         }
 
         if (!_sendingSessionIds.contains(targetSessionId)) {
+          // Stop pressed mid-stream. The 150ms throttle may never have flushed
+          // the tail, so commit what the stream actually accumulated instead of
+          // leaving a stale snapshot. An empty placeholder left behind becomes
+          // the turn's display bubble and folds the previous round's answer
+          // into the Thought Process block, so drop it when it has no content.
+          final stoppedText = _svgVisualsEnabled
+              ? _fenceBareToolCalls(fullText)
+              : _stripSvgVisuals(_fenceBareToolCalls(fullText));
+          setState(() {
+            final idx = _sessions.indexWhere((s) => s.id == targetSessionId);
+            if (idx != -1) {
+              final msgs = List<ChatMessage>.from(_sessions[idx].messages);
+              if (assistantMessageIndex < msgs.length) {
+                final slot = msgs[assistantMessageIndex];
+                final isEmptySlot =
+                    slot.role == MessageRole.assistant &&
+                    slot.text.trim().isEmpty;
+                if (stoppedText.trim().isEmpty &&
+                    reasoningText.trim().isEmpty &&
+                    isEmptySlot) {
+                  msgs.removeAt(assistantMessageIndex);
+                } else {
+                  msgs[assistantMessageIndex] = ChatMessage(
+                    role: MessageRole.assistant,
+                    text: stoppedText,
+                    reasoning: reasoningText,
+                  );
+                }
+                _sessions[idx] = _sessions[idx].copyWith(messages: msgs);
+              }
+            }
+          });
+          await _saveSessions();
           shouldContinue = false;
           break;
         }

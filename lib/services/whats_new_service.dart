@@ -17,6 +17,7 @@ const Map<String, List<String>> _releaseNotes = {
     'Mind maps rebuilt: tap a mind map to open it full screen, then hold and drag any node anywhere. The lines stay attached and follow the node like threads. Pinch to zoom, drag empty space to pan, double tap to reset the view.',
     'Big mind maps are no longer cramped. Nodes size to their text, and the map can be zoomed and moved so every node is reachable.',
     'UI fixes: long descriptions in the model sheet toggles (Agentic File Access, Web Search, Artifacts, SVG Visuals) no longer collide with their switches, and the Deep Research and Study Mode cards now have even spacing.',
+    'Study Mode: stopping a reply mid-way no longer hides the answer inside the Thought Process block. The text the model already wrote stays in the chat, an empty reply bubble is cleaned up instead of left behind, and quiz results no longer show up as thinking steps.',
     'Fixed other minor bugs.',
   ],
 };
