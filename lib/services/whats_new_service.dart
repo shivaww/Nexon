@@ -12,8 +12,11 @@ import 'package:nexon/services/update_service.dart';
 const Map<String, List<String>> _releaseNotes = {
   '1.0.28': [
     'Update dialog added. Future updates will be listed here.',
-    'Qwen 4 35B A3B is usable in Kaggle.',
-    'Feedback option added in Account & Sync. Send a rating, message and screenshots.',
+    "Kaggle has been removed from providers, so Qwen 4 is no longer available through it. I added Kaggle to give people who can't afford an API a free LLM. But many people started using it as a general LLM interface, which pushed Kaggle's startup queue past 200 and hurt genuine users, such as students working on AI/ML projects. Kaggle was never made for this. It did not work out the way I planned, and I sincerely apologize. Please do not use Kaggle for this anymore.",
+    'Feedback is improved, and I am waiting for your honest feedback.',
+    'Mind maps rebuilt: tap a mind map to open it full screen, then hold and drag any node anywhere. The lines stay attached and follow the node like threads. Pinch to zoom, drag empty space to pan, double tap to reset the view.',
+    'Big mind maps are no longer cramped. Nodes size to their text, and the map can be zoomed and moved so every node is reachable.',
+    'UI fixes: long descriptions in the model sheet toggles (Agentic File Access, Web Search, Artifacts, SVG Visuals) no longer collide with their switches, and the Deep Research and Study Mode cards now have even spacing.',
     'Fixed other minor bugs.',
   ],
 };

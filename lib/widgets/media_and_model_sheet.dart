@@ -1541,15 +1541,6 @@ class _MediaAndModelSheetState extends State<MediaAndModelSheet> {
                           (p) => p.id == val,
                           orElse: () => providerCatalog.first,
                         );
-                        if (nextProvider.isKaggle) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const KaggleSetupScreen(),
-                            ),
-                          );
-                          return;
-                        }
                         setState(() {
                           _selectedProviderId = val;
                           _selectedModel = nextProvider.models.isNotEmpty
@@ -2192,26 +2183,31 @@ class _MediaAndModelSheetState extends State<MediaAndModelSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Agentic File Access',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF2D241C),
-                        ),
+                  const Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(right: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Agentic File Access',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF2D241C),
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'Let models read/write local files',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF6C5946),
+                            ),
+                          ),
+                        ],
                       ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Let models read/write local files',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFF6C5946),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                   Switch(
                     value: _agenticEnabled,
@@ -2296,26 +2292,31 @@ class _MediaAndModelSheetState extends State<MediaAndModelSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Agentic Web Search',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF2D241C),
-                        ),
+                  const Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(right: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Agentic Web Search',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF2D241C),
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'Let models search the web if needed',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF6C5946),
+                            ),
+                          ),
+                        ],
                       ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Let models search the web if needed',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFF6C5946),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                   Switch(
                     value: _searchEnabled,
@@ -2474,23 +2475,28 @@ class _MediaAndModelSheetState extends State<MediaAndModelSheet> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Artifacts',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF2D241C),
-                    ),
+              const Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(right: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Artifacts',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF2D241C),
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Let models create HTML, React, markdown & code artifacts',
+                        style: TextStyle(fontSize: 11, color: Color(0xFF6C5946)),
+                      ),
+                    ],
                   ),
-                  SizedBox(height: 2),
-                  Text(
-                    'Let models create HTML, React, markdown & code artifacts',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF6C5946)),
-                  ),
-                ],
+                ),
               ),
               Switch(
                 value: _artifactsEnabled,
@@ -2513,23 +2519,26 @@ class _MediaAndModelSheetState extends State<MediaAndModelSheet> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Expanded(
-                child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'SVG Visuals',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF2D241C),
-                    ),
+                child: Padding(
+                  padding: EdgeInsets.only(right: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'SVG Visuals',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF2D241C),
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Let models render dynamic SVG diagrams',
+                        style: TextStyle(fontSize: 11, color: Color(0xFF6C5946)),
+                      ),
+                    ],
                   ),
-                  SizedBox(height: 2),
-                  Text(
-                    'Let models render dynamic SVG diagrams',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF6C5946)),
-                  ),
-                ],
                 ),
               ),
               Switch(
@@ -2547,7 +2556,7 @@ class _MediaAndModelSheetState extends State<MediaAndModelSheet> {
 
         // Agentic Deep Research Card
         LiquidGlassSurface(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.all(16),
           borderRadius: BorderRadius.circular(18),
           child: Row(
             children: [
@@ -2640,7 +2649,7 @@ class _MediaAndModelSheetState extends State<MediaAndModelSheet> {
 
         // Study Mode / Cross-Document Analysis Card
         LiquidGlassSurface(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.all(16),
           borderRadius: BorderRadius.circular(18),
           child: Row(
             children: [

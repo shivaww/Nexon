@@ -12,7 +12,6 @@ class ProviderDefinition {
     this.defaultMaxTokens = 4096,
     this.requiresKey = true,
     this.extraHeaders = const {},
-    this.isKaggle = false,
   });
 
   final String id;
@@ -24,7 +23,6 @@ class ProviderDefinition {
   final int defaultMaxTokens;
   final bool requiresKey;
   final Map<String, String> extraHeaders;
-  final bool isKaggle;
 }
 
 class ProviderSettings {
@@ -960,15 +958,5 @@ const providerCatalog = <ProviderDefinition>[
     keyLabel: 'CUSTOM_API_KEY',
     baseUrl: 'https://example.com/v1',
     models: ['custom-model'],
-  ),
-  ProviderDefinition(
-    id: 'kaggle',
-    name: 'Kaggle (Free GPU) [If you don\'t have API key]',
-    shortName: 'KG',
-    keyLabel: 'KAGGLE_API_KEY',
-    baseUrl: 'https://your-kaggle-tunnel.trycloudflare.com/v1',
-    models: ['Qwen4-35B-A3B'],
-    requiresKey: true,
-    isKaggle: true,
   ),
 ];

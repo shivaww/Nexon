@@ -11,6 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fl_chart/fl_chart.dart';
 
+part 'nexon_mindmap.dart';
+
 const String _kMono = 'monospace';
 
 // ── Design tokens ───────────────────────────────────────────────────────────
@@ -1633,13 +1635,12 @@ class NexonChartWidget extends StatelessWidget {
   // ── Mind map ──
 
   static Widget _buildMindMapChart(_ChartData data, _ChartTheme t) {
+    // Inline preview: static fit-to-view. Taps pass through to open the
+    // full-screen viewer, where the map is draggable.
     return Padding(
       padding: const EdgeInsets.all(12),
-      child: ClipRect(
-        child: CustomPaint(
-          painter: _MindMapPainter(data, t),
-          size: const Size(double.infinity, double.infinity),
-        ),
+      child: IgnorePointer(
+        child: _DraggableMindMap(data: data, t: t, interactive: false),
       ),
     );
   }
@@ -1909,133 +1910,6 @@ class _CartesianPainter extends CustomPainter {
   bool shouldRepaint(covariant _CartesianPainter old) => true;
 }
 
-// ── Mind map painter ────────────────────────────────────────────────────────
-
-class _MindMapPainter extends CustomPainter {
-  final _ChartData data;
-  final _ChartTheme t;
-  _MindMapPainter(this.data, this.t);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (data.nodes.isEmpty) return;
-
-    final inDegree = <String, int>{};
-    final outEdges = <String, List<String>>{};
-    for (final n in data.nodes) {
-      inDegree[n.id] = 0;
-      outEdges[n.id] = [];
-    }
-    for (final e in data.edges) {
-      if (outEdges.containsKey(e.from)) {
-        outEdges[e.from]!.add(e.to);
-        inDegree[e.to] = (inDegree[e.to] ?? 0) + 1;
-      }
-    }
-
-    final levels = <String, int>{};
-    int maxLevel = 0;
-    var queue = <String>[];
-    for (final n in data.nodes) {
-      if (inDegree[n.id] == 0) {
-        levels[n.id] = 0;
-        queue.add(n.id);
-      }
-    }
-    if (queue.isEmpty) {
-      levels[data.nodes.first.id] = 0;
-      queue.add(data.nodes.first.id);
-    }
-
-    while (queue.isNotEmpty) {
-      final curr = queue.removeAt(0);
-      final currLvl = levels[curr]!;
-      if (currLvl > maxLevel) maxLevel = currLvl;
-      for (final child in (outEdges[curr] ?? <String>[])) {
-        if (!levels.containsKey(child)) {
-          levels[child] = currLvl + 1;
-          queue.add(child);
-        }
-      }
-    }
-
-    for (final n in data.nodes) {
-      if (!levels.containsKey(n.id)) levels[n.id] = 0;
-    }
-
-    final levelGroups = <int, List<_Node>>{};
-    for (final n in data.nodes) {
-      levelGroups.putIfAbsent(levels[n.id]!, () => []).add(n);
-    }
-
-    final positions = <String, Offset>{};
-    const nodeHeight = 34.0;
-    const nodeWidth = 92.0;
-    final yStep = size.height / (maxLevel + 1);
-
-    levelGroups.forEach((lvl, nodes) {
-      final xStep = size.width / (nodes.length + 1);
-      for (int i = 0; i < nodes.length; i++) {
-        positions[nodes[i].id] = Offset(xStep * (i + 1), (yStep * lvl) + (yStep / 2));
-      }
-    });
-
-    final edgePaint = Paint()
-      ..color = t.muted.withValues(alpha: 0.5)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-
-    for (final e in data.edges) {
-      final p1 = positions[e.from];
-      final p2 = positions[e.to];
-      if (p1 != null && p2 != null) {
-        final path = Path();
-        path.moveTo(p1.dx, p1.dy + nodeHeight / 2);
-        path.cubicTo(
-          p1.dx, p1.dy + nodeHeight / 2 + 30,
-          p2.dx, p2.dy - nodeHeight / 2 - 30,
-          p2.dx, p2.dy - nodeHeight / 2,
-        );
-        canvas.drawPath(path, edgePaint);
-      }
-    }
-
-    final textPainter = TextPainter(textDirection: TextDirection.ltr, textAlign: TextAlign.center);
-    for (final n in data.nodes) {
-      final p = positions[n.id]!;
-      final isRoot = levels[n.id] == 0;
-      final fill = isRoot ? t.series(0) : t.surface;
-      final bgPaint = Paint()
-        ..color = fill
-        ..style = PaintingStyle.fill;
-      final borderPaint = Paint()
-        ..color = isRoot ? fill : t.muted.withValues(alpha: 0.8)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2;
-
-      final rect = Rect.fromCenter(center: p, width: nodeWidth, height: nodeHeight);
-      final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(6));
-      canvas.drawRRect(rrect, bgPaint);
-      canvas.drawRRect(rrect, borderPaint);
-
-      textPainter.text = TextSpan(
-        text: n.label,
-        style: TextStyle(
-          fontFamily: t.uiFamily,
-          color: isRoot ? t.textOn(fill) : t.ink,
-          fontSize: 9.5,
-          fontWeight: FontWeight.w600,
-        ),
-      );
-      textPainter.layout(maxWidth: nodeWidth - 8);
-      textPainter.paint(canvas, Offset(p.dx - textPainter.width / 2, p.dy - textPainter.height / 2));
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _MindMapPainter old) => true;
-}
-
 // ── Full-screen chart viewer ────────────────────────────────────────────────
 
 class _FullScreenChartViewer extends StatelessWidget {
@@ -2067,7 +1941,9 @@ class _FullScreenChartViewer extends StatelessWidget {
           ),
         ],
       ),
-      body: InteractiveViewer(
+      body: (data.type.toLowerCase().trim() == 'mindmap' || data.type.toLowerCase().trim() == 'tree')
+          ? SafeArea(child: _DraggableMindMap(data: data, t: t, interactive: true))
+          : InteractiveViewer(
         panEnabled: true,
         scaleEnabled: true,
         minScale: 0.5,

@@ -35,7 +35,6 @@ import 'package:nexon/services/drive_sync_service.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:nexon/screens/onboarding_screen.dart';
-import 'package:nexon/screens/kaggle_scripts.dart';
 import 'package:nexon/services/deep_research/deep_research_bridge_client.dart';
 import 'package:nexon/services/deep_research/deep_research_helpers.dart';
 import 'package:nexon/services/deep_research/deep_research_prompts.dart';
@@ -83,7 +82,6 @@ import 'package:nexon/widgets/artifact_widgets.dart';
 import 'package:nexon/services/deep_research/deep_research_utils.dart';
 import 'package:nexon/utils/code_helpers.dart';
 import 'package:nexon/widgets/research_agent_avatars.dart';
-import 'package:nexon/screens/kaggle_setup_screen.dart';
 
 export 'package:nexon/widgets/chat_history_panel.dart';
 export 'package:nexon/widgets/chat_surface.dart';
@@ -108,7 +106,6 @@ export 'package:nexon/widgets/artifact_widgets.dart';
 export 'package:nexon/services/deep_research/deep_research_utils.dart';
 export 'package:nexon/utils/code_helpers.dart';
 export 'package:nexon/widgets/research_agent_avatars.dart';
-export 'package:nexon/screens/kaggle_setup_screen.dart';
 
 
 /// Helper class for Text-To-Speech audio playback of model outputs.
