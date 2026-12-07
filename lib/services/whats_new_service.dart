@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nexon/services/update_service.dart';
 
 const Map<String, List<String>> _releaseNotes = {
-  '1.0.28': [
+  '1.0.29': [
     'Update dialog added. Future updates will be listed here.',
     "Kaggle has been removed from providers, so Qwen 4 is no longer available through it. I added Kaggle to give people who can't afford an API a free LLM. But many people started using it as a general LLM interface, which pushed Kaggle's startup queue past 200 and hurt genuine users, such as students working on AI/ML projects. Kaggle was never made for this. It did not work out the way I planned, and I sincerely apologize. Please do not use Kaggle for this anymore.",
     'Feedback is improved, and I am waiting for your honest feedback.',
