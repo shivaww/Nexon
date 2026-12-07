@@ -17,16 +17,16 @@ import tarfile
 import urllib.request
 from pathlib import Path
 
-# Qwen4 needs llama.cpp b12969 or newer
-VERSION = "b12973"
-BASE = f"https://github.com/ggml-org/llama.cpp/releases/download/{VERSION}"
+# ai-dock builds target Ubuntu 22.04 (Kaggle glibc 2.35). Official ggml-org
+# CUDA builds need glibc 2.38 and cannot start on Kaggle.
+VERSION = "v1.1.1"
+BASE = f"https://github.com/ai-dock/llama.cpp-cuda/releases/download/{VERSION}"
 FILENAMES = [
-    f"llama-{VERSION}-bin-ubuntu-cuda-12.8-x64.tar.gz",
-    # cudart archive (566 MB) skipped: Kaggle already ships CUDA 12.x
+    f"llama.cpp-{VERSION}-cuda-12.8-amd64.tar.gz",
 ]
 
-# Where to put it on Kaggle (versioned, so an old binary is never picked up)
-DEST_DIR = Path(f"/kaggle/working/llama.cpp-{VERSION}")
+# Where to put it on Kaggle
+DEST_DIR = Path("/kaggle/working/llama.cpp-ai-dock")
 
 def download_with_progress(url: str, dest: Path):
     print(f"Downloading: {url}")
@@ -253,7 +253,7 @@ import os, sys, subprocess, time, secrets, signal, threading, re
 from pathlib import Path
 import urllib.request
 
-LLAMA_DIR   = Path("/kaggle/working/llama.cpp-b12973")
+LLAMA_DIR   = Path("/kaggle/working/llama.cpp-ai-dock")
 MODEL_DIR   = Path("/kaggle/tmp/models")
 CLOUDFLARED = Path("/kaggle/working/cloudflared")
 LOG_FILE    = Path("/kaggle/working/llama-server.log")
@@ -265,7 +265,7 @@ URL_RE = re.compile(r"https://[a-zA-Z0-9\-]+\.trycloudflare\.com")
 
 # Largest context first. KV cache and all layers stay on GPU; if it does not
 # fit, MoE expert weights move to CPU/RAM before the context is reduced.
-CONTEXT_CANDIDATES = [524288, 262144, 131072, 65536, 32768, 16384, 8192]
+CONTEXT_CANDIDATES = [262144, 131072, 65536, 32768, 16384, 8192]
 CPU_MOE_CANDIDATES = [0, 4, 8, 16, 24, 32, 40]   # layers with experts in RAM
 N_LAYERS = 40
 # alternate between the two GPUs' layer halves so both free memory evenly
@@ -356,7 +356,8 @@ def log_has_oom(log_path: Path) -> bool:
 
 FATAL_ARG_PATTERNS = (
     "error: invalid argument:", "unknown argument", "unrecognized option",
-    "unknown option",
+    "unknown option", "not found (required by",
+    "error while loading shared libraries", "unknown model architecture",
 )
 
 
@@ -377,7 +378,7 @@ def print_log_tail(n=12):
     print("    ----------------------")
 
 
-def wait_for_ready(proc: subprocess.Popen, port: int, timeout: int = 420):
+def wait_for_ready(proc: subprocess.Popen, port: int, timeout: int = 1500):
     """Returns 'ready', 'crashed', or 'timeout'."""
     url = f"http://127.0.0.1:{port}/health"
     start = time.time()
@@ -491,6 +492,8 @@ def load_model(server_bin, model_path, env):
 
 
 def main():
+    subprocess.run("pkill -f '[l]lama-server'; pkill -f '[c]loudflared'", shell=True)
+    time.sleep(3)
     step(1, "Locating llama.cpp binary...")
     server_bin = find_binary("llama-server")
     print(f"    found: {server_bin}")
@@ -507,6 +510,8 @@ def main():
 
     step(4, "Loading model into GPUs (dual T4, KV cache on GPU, spilling experts to RAM as needed)...")
     env = os.environ.copy()
+    env["CUDA_CACHE_MAXSIZE"] = "4294967296"
+    env["CUDA_CACHE_PATH"] = "/kaggle/working/.nv_cache"
     lib_path = lib_dirs_for(server_bin)
     env["LD_LIBRARY_PATH"] = lib_path + ":" + env.get("LD_LIBRARY_PATH", "")
 
