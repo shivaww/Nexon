@@ -47,8 +47,8 @@
   --terminal:#0C120E;
   --terminal-2:#111A14;
   --terminal-line:#1E2A21;
-  --phosphor:#7CD992;
-  --signal:#1E7A46;
+  --phosphor:#EBA64F;
+  --signal:#96580D;
   --wire:#D7DCD4;
   --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,monospace;
   --sans:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
@@ -74,7 +74,7 @@ section[id]{scroll-margin-top:78px}
 @media (max-width:760px){.nav-links{display:none}}
 /* hero */
 .hero{padding-block:64px 56px;position:relative}
-.hero::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(23,30,25,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(23,30,25,.045) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(ellipse 90% 85% at 28% 15%,black 25%,transparent 72%);mask-image:radial-gradient(ellipse 90% 85% at 28% 15%,black 25%,transparent 72%)}
+.hero::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(49,32,13,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(49,32,13,.045) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(ellipse 90% 85% at 28% 15%,black 25%,transparent 72%);mask-image:radial-gradient(ellipse 90% 85% at 28% 15%,black 25%,transparent 72%)}
 .hero-grid{display:grid;grid-template-columns:1.04fr 1fr;gap:56px;align-items:center;position:relative;z-index:1}
 .eyebrow{font-family:var(--mono);font-size:13px;color:var(--ink-soft)}
 .eyebrow em{font-style:normal;color:var(--signal)}
@@ -91,14 +91,14 @@ h1{font-family:var(--mono);font-weight:600;font-size:clamp(32px,4.6vw,54px);line
 .microfacts span{padding:0 18px;border-left:1px solid var(--wire)}
 .microfacts span:first-child{padding-left:0;border-left:0}
 /* terminal */
-.term{background:var(--terminal);border-radius:12px;border:1px solid var(--terminal-line);box-shadow:0 28px 56px -28px rgba(23,30,25,.5),0 0 0 1px rgba(23,30,25,.06),inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden}
+.term{background:var(--terminal);border-radius:12px;border:1px solid var(--terminal-line);box-shadow:0 28px 56px -28px rgba(49,32,13,.5),0 0 0 1px rgba(49,32,13,.06),inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden}
 .term-bar{display:flex;align-items:center;gap:7px;padding:12px 16px;background:var(--terminal-2);border-bottom:1px solid var(--terminal-line)}
-.term-dot{width:10px;height:10px;border-radius:50%;background:#28362C}
-.term-title{margin-left:10px;font-family:var(--mono);font-size:12px;color:#5E7262}
+.term-dot{width:10px;height:10px;border-radius:50%;background:#35291A}
+.term-title{margin-left:10px;font-family:var(--mono);font-size:12px;color:#8A7A66}
 .term-live{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--phosphor);display:flex;align-items:center;gap:7px}
 .term-live-dot{width:7px;height:7px;border-radius:50%;background:var(--phosphor);animation:pulse 2.4s ease infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-.term-body{position:relative;padding:18px 20px 22px;font-family:var(--mono);font-size:13px;line-height:1.8;min-height:340px;color:#C6D5C9}
+.term-body{position:relative;padding:18px 20px 22px;font-family:var(--mono);font-size:13px;line-height:1.8;min-height:340px;color:#E3D8C6}
 .term-body::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
 .t-line{white-space:pre-wrap;word-break:break-word}
 .t-cmd{color:#EDF3EE}
@@ -124,7 +124,7 @@ h2{font-family:var(--mono);font-weight:600;font-size:clamp(25px,3.3vw,34px);line
 /* evidence packet */
 .facts{grid-column:1/-1;background:var(--terminal);border-top:1px solid var(--terminal-line);padding:18px 24px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px 40px;font-family:var(--mono);font-size:12.5px;line-height:1.7}
 .facts div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.facts .k{color:#5E7262}
+.facts .k{color:#8A7A66}
 .facts .k b{color:var(--phosphor);font-weight:500}
 /* architecture */
 .arch{margin-top:46px;border:1px solid var(--wire);border-radius:12px;overflow:hidden;background:var(--panel)}
@@ -133,12 +133,12 @@ h2{font-family:var(--mono);font-weight:600;font-size:clamp(25px,3.3vw,34px);line
 .arch-layer h3 span{color:var(--ink-soft);font-weight:400}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font-family:var(--mono);font-size:12px;color:var(--ink-soft);border:1px solid var(--wire);border-radius:6px;padding:4px 10px;background:var(--paper)}
-.arch-seam{background:var(--terminal);border-top:1px solid var(--terminal-line);border-bottom:1px solid var(--terminal-line);padding:13px 26px;font-family:var(--mono);font-size:12.5px;color:#5E7262;display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center}
+.arch-seam{background:var(--terminal);border-top:1px solid var(--terminal-line);border-bottom:1px solid var(--terminal-line);padding:13px 26px;font-family:var(--mono);font-size:12.5px;color:#8A7A66;display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center}
 .arch-seam b{color:var(--phosphor);font-weight:500}
 .arch-deep{background:var(--terminal-2)}
 .arch-deep h3{color:#EDF3EE}
-.arch-deep h3 span{color:#5E7262}
-.arch-deep .chip{background:var(--terminal);border-color:var(--terminal-line);color:#A8BCA9}
+.arch-deep h3 span{color:#8A7A66}
+.arch-deep .chip{background:var(--terminal);border-color:var(--terminal-line);color:#CDBFA8}
 /* features */
 .feat-grid{display:grid;grid-template-columns:repeat(2,1fr);margin-top:46px;border:1px solid var(--wire);border-radius:12px;overflow:hidden;background:var(--panel)}
 .feat{padding:22px 24px;border-left:1px solid var(--wire);border-top:1px solid var(--wire)}
@@ -153,8 +153,8 @@ h2{font-family:var(--mono);font-weight:600;font-size:clamp(25px,3.3vw,34px);line
 .step h3{font-family:var(--sans);font-size:16.5px;font-weight:600;margin:6px 0 8px}
 .step p{font-size:14.5px;color:var(--ink-soft)}
 .cmdrow{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--terminal);border-radius:8px;padding:11px 16px;margin-top:14px;font-family:var(--mono);font-size:13px;color:var(--phosphor)}
-.cmdrow .path{color:#5E7262}
-.copybtn{font-family:var(--mono);font-size:11.5px;color:#5E7262;background:none;border:1px solid var(--terminal-line);border-radius:6px;padding:5px 11px;cursor:pointer;flex:none}
+.cmdrow .path{color:#8A7A66}
+.copybtn{font-family:var(--mono);font-size:11.5px;color:#8A7A66;background:none;border:1px solid var(--terminal-line);border-radius:6px;padding:5px 11px;cursor:pointer;flex:none}
 .copybtn:hover{color:var(--phosphor);border-color:var(--phosphor)}
 .copybtn.ok{color:var(--phosphor);border-color:var(--phosphor)}
 /* closing + footer */
@@ -180,7 +180,7 @@ footer{border-top:1px solid var(--wire);padding:52px 0 40px;font-size:14px}
 .nav-links a:hover::after,.nav-links a.on::after{width:100%}
 .nav-links a.on{color:var(--signal)}
 .btn:hover{transform:translateY(-1px)}
-.btn-solid:hover{box-shadow:0 10px 24px -12px rgba(30,122,70,.55)}
+.btn-solid:hover{box-shadow:0 10px 24px -12px rgba(150,88,13,.55)}
 .stage{transition:background .25s ease}
 .stage:hover{background:#FFFFFF}
 .feat{transition:background .25s ease}
@@ -188,11 +188,11 @@ footer{border-top:1px solid var(--wire);padding:52px 0 40px;font-size:14px}
 .stage h3,.feat h3{transition:color .2s ease,transform .25s ease}
 .stage:hover h3,.feat:hover h3{color:var(--signal);transform:translateX(3px)}
 .step{transition:box-shadow .25s ease,border-color .25s ease}
-.step:hover{border-color:var(--ink);box-shadow:0 16px 34px -20px rgba(23,30,25,.4)}
+.step:hover{border-color:var(--ink);box-shadow:0 16px 34px -20px rgba(49,32,13,.4)}
 .chip{transition:border-color .2s ease,color .2s ease,transform .2s ease}
 .chip:hover{border-color:var(--signal);color:var(--signal);transform:translateY(-1px)}
 .arch-seam{position:relative;overflow:hidden}
-.packet{position:absolute;top:50%;left:-10px;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--phosphor);box-shadow:0 0 12px rgba(124,217,146,.8);animation:travel 3.6s linear infinite}
+.packet{position:absolute;top:50%;left:-10px;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--phosphor);box-shadow:0 0 12px rgba(235,166,79,.8);animation:travel 3.6s linear infinite}
 @keyframes travel{0%{left:-10px;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
 /* spec sheet + capability icons */
 .feat svg{width:22px;height:22px;color:var(--signal);margin-bottom:12px;display:block}
@@ -202,7 +202,7 @@ footer{border-top:1px solid var(--wire);padding:52px 0 40px;font-size:14px}
 .spec-row span{color:var(--ink-soft);transition:color .2s ease}
 .spec-row b{font-weight:500;text-align:right}
 .spec-row:hover span{color:var(--signal)}
-.facts .cap{grid-column:1/-1;color:#5E7262}
+.facts .cap{grid-column:1/-1;color:#8A7A66}
 /* pipeline meters + icon draw + layer hover */
 .meter{display:block;height:3px;background:var(--wire);border-radius:2px;margin-top:16px;overflow:hidden}
 .meter i{display:block;height:100%;width:100%;background:var(--signal);border-radius:2px;transition:width 1.1s cubic-bezier(.22,.61,.36,1)}
@@ -250,10 +250,10 @@ footer{border-top:1px solid var(--wire);padding:52px 0 40px;font-size:14px}
 .checks li::before{content:'✓ ';color:var(--signal);font-weight:600}
 .checks b{color:var(--ink)}
 /* screenshots */
-.shot{display:block;width:100%;height:auto;border:1px solid var(--wire);border-radius:12px;box-shadow:0 10px 30px rgba(23,30,25,.10);background:var(--panel)}
+.shot{display:block;width:100%;height:auto;border:1px solid var(--wire);border-radius:12px;box-shadow:0 10px 30px rgba(49,32,13,.10);background:var(--panel)}
 .shot-cap{font-family:var(--mono);font-size:12.5px;color:var(--ink-soft);text-align:center;margin-top:10px}
 .shot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:8px}
-.shot-grid .shot{box-shadow:0 6px 18px rgba(23,30,25,.08)}
+.shot-grid .shot{box-shadow:0 6px 18px rgba(49,32,13,.08)}
 /* menu */
 .menu-btn{background:none;border:1px solid var(--ink);border-radius:8px;padding:10px 9px;cursor:pointer;display:flex;flex-direction:column;gap:5px;align-items:center}
 .menu-btn span{display:block;width:20px;height:2px;background:var(--ink);border-radius:1px;transition:transform .22s ease,opacity .22s ease}
@@ -301,11 +301,13 @@ html{scroll-behavior:auto}
 .motion-on .feat svg path,.motion-on .feat svg circle{stroke-dasharray:none;stroke-dashoffset:0;animation:none}
 }
 </style>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel='stylesheet' href='assets/stage.css'>
 </head>
 <body>
 <header class='topbar'>
   <div class='wrap topbar-in'>
-    <a class='brand' href='#top'><span class='brand-dot'></span>nexon</a>
+    <a class='brand' href='#top'><img src="assets/icon_transparent.png" alt="" width="28" height="28">nexon</a>
     <button class='menu-btn' type='button' aria-expanded='false' aria-controls='site-menu' aria-label='Open menu'>
       <span></span><span></span><span></span>
     </button>
@@ -323,16 +325,23 @@ html{scroll-behavior:auto}
   </div>
 </nav>
 <main id='top'>
-<section class='hero wrap'>
+<section class='nx-stage'>
+  <canvas aria-hidden='true'></canvas>
+  <div class='nx-mark'><img src='assets/icon_transparent.png' alt='Nexon app icon'></div>
+  <h1 class='nx-word'>nexon <span class='nx-tag'>AI coding agents. On your phone.</span></h1>
+  <ul class='nx-caps'><li>Real shell</li><li>File editing</li><li>Live research</li><li>37 providers</li></ul>
+  <div class='nx-ctas'>
+    <a class='btn btn-solid' href='https://github.com/shivaww/Nexon/releases/download/v1.0.29/nexon-1.0.29.apk'>Get Nexon Free</a>
+    <a class='btn btn-line' href='features.html'>View Features →</a>
+  </div>
+  <p class='nx-note'>Free for personal use · Android 7.0+ · Your own API keys</p>
+</section>
+<script src='assets/stage.js'></script>
+<section class='hero wrap nx-after'>
   <div class='hero-grid'>
     <div>
       <p class='eyebrow'>$ nexon --version → <em>v1.0.29</em> · free for personal use · android + termux</p>
-      <h1>AI coding agents.<br>On your phone<span class='h1-dot'>.</span></h1>
       <p class='hero-sub'>Nexon is a full agentic IDE for Android — real shell, file editing, and live research, running locally with your own API keys. No laptop, no cloud IDE in the middle.</p>
-      <div class='hero-ctas'>
-        <a class='btn btn-solid' href='https://github.com/shivaww/Nexon/releases/download/v1.0.29/nexon-1.0.29.apk'>Get Nexon Free</a>
-        <a class='btn btn-line' href='features.html'>View Features →</a>
-      </div>
       <p class='microfacts'>
         <span>v1.0.29</span>
         <span>16+ downloads</span>
@@ -423,7 +432,7 @@ html{scroll-behavior:auto}
   <div class='wrap'>
     <div class='foot-grid'>
       <div>
-        <a class='brand' href='#top' style='margin-bottom:14px'><span class='brand-dot'></span>nexon</a>
+        <a class='brand' href='#top' style='margin-bottom:14px'><img src="assets/icon_transparent.png" alt="" width="28" height="28">nexon</a>
         <p class='foot-note'>Source-available mobile agentic IDE, free for personal use only. Flutter in front, Python in Termux behind, your keys on your device.</p>
         <p style='font-family:var(--mono);font-size:13px;margin-top:12px'><a href='https://nexonai.me'>nexonai.me</a></p>
       </div>
