@@ -5,3 +5,4 @@ html,body{overflow-x:clip;max-width:100%}
 .arch-seam{position:relative;overflow:hidden}
 .step>*{min-width:0}
 .cmdrow>*:not(.copybtn){min-width:0;overflow-wrap:anywhere}
+.brand{font-family:'Sora',var(--sans);font-size:17px;letter-spacing:-.02em}
